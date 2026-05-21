@@ -92,15 +92,18 @@ export default function App() {
     setText("");
     setDueDate("");
     setPriority("medium");
+    if (Notification.permission === "granted") {
+      new Notification("New Task Added!", {
+        body: trimmed,
+      });
+    }
     inputRef.current?.focus();
   };
-
   const toggleTodo = (id: string) => {
     setTodos((prev) =>
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
     );
   };
-
   const deleteTodo = (id: string) => {
     setTodos((prev) => prev.filter((t) => t.id !== id));
   };
@@ -136,12 +139,27 @@ export default function App() {
     });
 
   const activeCount = todos.filter((t) => !t.completed).length;
+  const [darkMode, setDarkMode] = useState(false);
+  const clearAllTasks = () => {
+    setTodos([]);
+  };
   const completedCount = todos.filter((t) => t.completed).length;
-
+  const progress =
+    todos.length === 0 ? 0 : Math.round((completedCount / todos.length) * 100);
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center py-10 px-4">
+    <div
+      className={`min-h-screen flex flex-col items-center py-10 px-4 ${
+        darkMode ? "bg-black text-white" : "bg-white text-black"
+      }`}
+    >
       <div className="w-full max-w-xl">
         {/* Header */}
+        <button
+          onClick={() => setDarkMode(!darkMode)}
+          className="bg-blue-500 text-white px-4 py-2 rounded-lg mb-4"
+        >
+          {darkMode ? "Light Mode ☀️" : "Dark Mode 🌙"}
+        </button>
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Banothus smart Task App
@@ -153,6 +171,22 @@ export default function App() {
         </div>
 
         {/* Stats */}
+        <button
+          onClick={clearAllTasks}
+          className="bg-red-500 text-white px-4 py-2 rounded-lg mb-4"
+        >
+          Clear All Tasks
+        </button>
+        <div className="mb-4">
+          <p className="text-sm font-medium">Progress: {progress}% Completed</p>
+
+          <div className="w-full bg-gray-300 rounded-full h-4 mt-2">
+            <div
+              className="bg-green-500 h-4 rounded-full"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+        </div>
         <div className="flex gap-3 mb-6">
           {[
             {
@@ -369,6 +403,11 @@ export default function App() {
                       >
                         {due.overdue ? "⚠ " : ""}
                         {due.label}
+                        {due.overdue && (
+                          <p className="text-red-500 text-sm">
+                            ⚠️ Overdue Task
+                          </p>
+                        )}
                       </span>
                     )}
                   </div>
