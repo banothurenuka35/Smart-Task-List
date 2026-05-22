@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { InstallBanner, OfflineBanner } from "./components/InstallPrompt";
 
 type Priority = "low" | "medium" | "high";
 type Filter = "all" | "active" | "completed";
@@ -152,6 +153,8 @@ export default function App() {
         darkMode ? "bg-black text-white" : "bg-white text-black"
       }`}
     >
+      <OfflineBanner />
+      <InstallBanner />
       <div className="w-full max-w-xl">
         {/* Header */}
         <button
